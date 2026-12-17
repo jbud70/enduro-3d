@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ENDURO 3D — Retro Voxel Highway Racer</title>
+  <link rel="stylesheet" href="./style.css" />
+</head>
+<body>
+  <div class="cabinet">
+    <!-- 3D WebGL2 Pixel Viewport -->
+    <main class="viewport-wrap">
+      <canvas id="gameCanvas"></canvas>
+      <div class="crt-overlay"></div>
+
+      <!-- Top-Right Settings Flyout Opener -->
+      <button id="btnSettings" class="settings-trigger" aria-label="Open Settings" aria-expanded="false" title="Settings &amp; Pause">
+        <span class="settings-icon" aria-hidden="true">&#9881;</span>
+        <span>SETTINGS</span>
+      </button>
+
+      <!-- Settings Flyout Backdrop & Drawer -->
+      <div id="settingsBackdrop" class="settings-backdrop hidden"></div>
+      <aside id="settingsFlyout" class="settings-flyout" aria-hidden="true">
+        <div class="rainbow-stripe"></div>
+        <div class="flyout-header">
+          <div>
+            <div class="flyout-title">SETTINGS</div>
+            <div id="flyoutStatus" class="flyout-status">GAME PAUSED</div>
+          </div>
+          <button id="btnCloseSettings" class="flyout-close" title="Close Settings (Esc)">&times;</button>
+        </div>
+
+        <div class="flyout-section">
+          <div class="flyout-group-label">DISPLAY &amp; CAMERA</div>
+          <button id="btnCam" class="flyout-btn" title="Cycle 3D Camera (C)">
+            <span>CAMERA</span>
+            <span id="valCam" class="flyout-val">CLASSIC</span>
+          </button>
+          <button id="btnRes" class="flyout-btn" title="Cycle Pixel Resolution (R)">
+            <span>RESOLUTION</span>
+            <span id="valRes" class="flyout-val">320×192</span>
+          </button>
+          <button id="btnCrt" class="flyout-btn" title="Toggle CRT Scanlines (V)">
+            <span>CRT SCANLINES</span>
+            <span id="valCrt" class="flyout-val">ON</span>
+          </button>
+        </div>
+
+        <div class="flyout-section">
+          <div class="flyout-group-label">AUDIO &amp; TRACK</div>
+          <button id="btnMute" class="flyout-btn" title="Mute Sound (M)">
+            <span>SOUND FX</span>
+            <span id="valMute" class="flyout-val">ON</span>
+          </button>
+          <button id="btnWeather" class="flyout-btn" title="Jump to Next Weather Phase">
+            <span>WEATHER</span>
+            <span id="valWeather" class="flyout-val">NEXT &gt;&gt;</span>
+          </button>
+        </div>
+
+        <div class="flyout-footer">
+          <button id="btnFlyoutResume" class="cta-btn flyout-resume-btn">RESUME</button>
+          <div class="flyout-hints">
+            <span><span class="kbd">C</span> Cam</span>
+            <span><span class="kbd">R</span> Res</span>
+            <span><span class="kbd">V</span> CRT</span>
+            <span><span class="kbd">M</span> Mute</span>
+            <span><span class="kbd">P</span> Pause</span>
+          </div>
+        </div>
+      </aside>
+
+      <!-- Dynamic Event Banner -->
+      <div id="gameBanner" class="game-banner">
+        <div id="bannerTitle" class="banner-title">DAY 1 — START!</div>
+        <div id="bannerSub" class="banner-sub">PASS 200 CARS BEFORE DAWN</div>
+      </div>
+
+      <!-- Title Overlay -->
+      <div id="titleOverlay" class="overlay">
+        <div class="modal-card">
+          <div class="rainbow-stripe"></div>
+          <h1 class="title-main">ENDURO 3D</h1>
+          <div class="title-sub">THE NATIONAL ENDURO — REIMAGINED IN BLOCKY 3D</div>
+          <div class="rules-box">
+            Race non-stop through <b>Dawn</b>, <b>Blizzard Ice</b>, <b>Sunset</b>, <b>Dense Fog</b>, and <b>Pitch-Black Night</b>!
+            Pass <b>150 cars</b> on Day 1 (more on later days) before sunrise to earn the Checkered Flag and qualify for the next day.
+            <div class="key-grid">
+              <div><span class="kbd">↑</span><span class="kbd">W</span> Speed Up (Holds)</div>
+              <div><span class="kbd">↓</span><span class="kbd">S</span> Slow Down (Holds)</div>
+              <div><span class="kbd">←</span><span class="kbd">→</span> Steer (A / D)</div>
+              <div><span class="kbd">C</span> Camera View</div>
+              <div><span class="kbd">R</span> Pixel Density</div>
+              <div><span class="kbd">V</span> CRT / <span class="kbd">M</span> Mute</div>
+            </div>
+          </div>
+          <button id="btnStart" class="cta-btn">START RACE</button>
+        </div>
+      </div>
+
+      <!-- Pause Overlay -->
+      <div id="pauseOverlay" class="overlay hidden">
+        <div class="modal-card">
+          <div class="rainbow-stripe"></div>
+          <h2 class="title-main" style="font-size: 32px;">PAUSED</h2>
+          <div class="title-sub">ENGINE IDLING AT THE PIT WALL</div>
+          <button id="btnResume" class="cta-btn">RESUME</button>
+        </div>
+      </div>
+
+      <!-- Game Over Overlay -->
+      <div id="gameoverOverlay" class="overlay hidden">
+        <div class="modal-card">
+          <div class="rainbow-stripe"></div>
+          <h2 class="title-main" style="font-size: 30px; color: #ff5840;">DAWN — RACE OVER</h2>
+          <div class="title-sub">YOU DID NOT PASS ENOUGH CARS BEFORE SUNRISE</div>
+          <div class="stats-grid">
+            <div class="stat-cell">
+              <div class="stat-label">DAY REACHED</div>
+              <div id="goDay" class="stat-val">1</div>
+            </div>
+            <div class="stat-cell">
+              <div class="stat-label">CARS SHORT</div>
+              <div id="goLeft" class="stat-val" style="color: #ff6a50;">0</div>
+            </div>
+            <div class="stat-cell">
+              <div class="stat-label">TOTAL PASSED</div>
+              <div id="goPassed" class="stat-val">0</div>
+            </div>
+            <div class="stat-cell">
+              <div class="stat-label">ODOMETER</div>
+              <div id="goKm" class="stat-val">0.0 KM</div>
+            </div>
+          </div>
+          <div style="font-size: 11px; color: #9aa2bc; margin-bottom: 12px;">
+            PERSONAL BEST: <span id="goBest" style="color: #28d8f0; font-weight: 700;">DAY 1 / 0.0 KM</span>
+          </div>
+          <button id="btnRestart" class="cta-btn">RACE AGAIN</button>
+        </div>
+      </div>
+
+      <!-- Floating Top-Center Day Progress Bar (+ Surface Warning Lamps) -->
+      <div class="hud-top-bar" aria-label="Day Progress">
+        <div class="day-bar-track">
+          <div id="hudTimeFill" class="day-bar-fill"></div>
+        </div>
+        <div class="warn-lamps">
+          <span id="hudIceWarn" class="warn-pill ice">ICE</span>
+          <span id="hudOffroadWarn" class="warn-pill offroad">DIRT</span>
+        </div>
+      </div>
+
+      <!-- Floating Bottom-Left Gauge: Traditional Analog Speedometer + Odometer -->
+      <div class="gauge-unit gauge-left" aria-label="Speedometer">
+        <svg class="gauge-svg" viewBox="0 0 140 140">
+          <!-- Outer metallic bezel & dial face -->
+          <circle cx="70" cy="70" r="66" class="gauge-bezel" />
+          <circle cx="70" cy="70" r="60" class="gauge-face" />
+          <!-- Track arc (-130deg to +130deg) -->
+          <circle cx="70" cy="70" r="52" class="gauge-track-arc"
+            stroke-dasharray="236 327" transform="rotate(140 70 70)" />
+          <!-- Redline zone (180-220 MPH) -->
+          <circle cx="70" cy="70" r="52" class="gauge-redline-arc"
+            stroke-dasharray="44 327" transform="rotate(352 70 70)" />
+          <!-- Dynamic speed sweep glow -->
+          <circle id="hudSpeedArc" cx="70" cy="70" r="52" class="gauge-speed-arc"
+            stroke-dasharray="0 327" transform="rotate(140 70 70)" />
+          <!-- Generated tick marks & numbers -->
+          <g id="speedTicks"></g>
+          <!-- Top MPH & Gear label -->
+          <text x="70" y="45" class="gauge-sub-label">MPH</text>
+          <rect x="57" y="49" width="26" height="13" rx="2" class="gauge-pill-bg" />
+          <text id="hudGear" x="70" y="59" class="gauge-gear-txt">G1</text>
+          <!-- Digital speed readout + mechanical odometer inset -->
+          <text id="hudSpeed" x="70" y="96" class="gauge-speed-readout">000</text>
+          <rect x="40" y="102" width="60" height="15" rx="2" class="gauge-odo-box" />
+          <text id="hudOdo" x="70" y="113" class="gauge-odo-txt">0000.0</text>
+          <text x="70" y="126" class="gauge-tiny-unit">KM</text>
+          <!-- Analog speedometer needle -->
+          <g id="hudSpeedNeedle" transform="rotate(-130 70 70)">
+            <polygon points="70,18 67.2,72 72.8,72" class="gauge-needle" />
+          </g>
+          <circle cx="70" cy="70" r="6.5" class="gauge-hub" />
+          <circle cx="70" cy="70" r="2.5" class="gauge-hub-inner" />
+        </svg>
+      </div>
+
+      <!-- Floating Bottom-Right Gauge: Race Progress / Cars-to-Pass & Day -->
+      <div class="gauge-unit gauge-right" aria-label="Race Progress Gauge">
+        <svg class="gauge-svg" viewBox="0 0 140 140">
+          <circle cx="70" cy="70" r="66" class="gauge-bezel" />
+          <circle cx="70" cy="70" r="60" class="gauge-face" />
+          <circle cx="70" cy="70" r="52" class="gauge-track-arc"
+            stroke-dasharray="236 327" transform="rotate(140 70 70)" />
+          <circle id="hudPassArc" cx="70" cy="70" r="52" class="gauge-pass-arc"
+            stroke-dasharray="0 327" transform="rotate(140 70 70)" />
+          <g id="passTicks"></g>
+          <!-- Day readout -->
+          <text x="70" y="45" class="gauge-sub-label">DAY</text>
+          <rect x="55" y="49" width="30" height="14" rx="2" class="gauge-pill-bg" />
+          <text id="hudDay" x="70" y="60" class="gauge-day-txt">1</text>
+          <!-- Cars to Pass readout / FLAG -->
+          <text id="hudCars" x="70" y="102" class="gauge-cars-txt">150</text>
+          <text x="70" y="116" class="gauge-tiny-unit">TO PASS</text>
+          <!-- Quota progress needle -->
+          <g id="hudPassNeedle" transform="rotate(-130 70 70)">
+            <polygon points="70,21 67.4,72 72.6,72" class="gauge-needle gauge-needle-gold" />
+          </g>
+          <circle cx="70" cy="70" r="6.5" class="gauge-hub" />
+          <circle cx="70" cy="70" r="2.5" class="gauge-hub-inner" />
+        </svg>
+      </div>
+
+      <!-- Mobile Touch Controls -->
+      <div class="touch-controls">
+        <div class="touch-group">
+          <button id="touchLeft" class="touch-btn">&lt;</button>
+          <button id="touchRight" class="touch-btn">&gt;</button>
+        </div>
+        <div class="touch-group">
+          <button id="touchBrake" class="touch-btn">BRK</button>
+          <button id="touchGas" class="touch-btn">GAS</button>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script type="module">
+    import { EnduroGame } from './src/game.js';
+
+    const canvas = document.getElementById('gameCanvas');
+    const ui = {
+      titleOverlay: document.getElementById('titleOverlay'),
+      pauseOverlay: document.getElementById('pauseOverlay'),
+      gameoverOverlay: document.getElementById('gameoverOverlay'),
+      banner: document.getElementById('gameBanner'),
+      bannerTitle: document.getElementById('bannerTitle'),
+      bannerSub: document.getElementById('bannerSub'),
+      hudDay: document.getElementById('hudDay'),
+      hudCars: document.getElementById('hudCars'),
+      hudOdo: document.getElementById('hudOdo'),
+      hudSpeed: document.getElementById('hudSpeed'),
+      hudGear: document.getElementById('hudGear'),
+      hudSpeedNeedle: document.getElementById('hudSpeedNeedle'),
+      hudSpeedArc: document.getElementById('hudSpeedArc'),
+      hudPassNeedle: document.getElementById('hudPassNeedle'),
+      hudPassArc: document.getElementById('hudPassArc'),
+      hudTimeFill: document.getElementById('hudTimeFill'),
+      hudIceWarn: document.getElementById('hudIceWarn'),
+      hudOffroadWarn: document.getElementById('hudOffroadWarn'),
+      goDay: document.getElementById('goDay'),
+      goLeft: document.getElementById('goLeft'),
+      goPassed: document.getElementById('goPassed'),
+      goKm: document.getElementById('goKm'),
+      goBest: document.getElementById('goBest'),
+      btnSettings: document.getElementById('btnSettings'),
+      settingsFlyout: document.getElementById('settingsFlyout'),
+      settingsBackdrop: document.getElementById('settingsBackdrop'),
+      flyoutStatus: document.getElementById('flyoutStatus'),
+      btnFlyoutResume: document.getElementById('btnFlyoutResume'),
+      valCam: document.getElementById('valCam'),
+      valRes: document.getElementById('valRes'),
+      valCrt: document.getElementById('valCrt'),
+      valMute: document.getElementById('valMute'),
+      touchLeft: document.getElementById('touchLeft'),
+      touchRight: document.getElementById('touchRight'),
+      touchGas: document.getElementById('touchGas'),
+      touchBrake: document.getElementById('touchBrake'),
+    };
+
+    // Build crisp retro radial ticks for both circular car gauges
+    function populateGaugeTicks() {
+      const NS = 'http://www.w3.org/2000/svg';
+      const spdG = document.getElementById('speedTicks');
+      const passG = document.getElementById('passTicks');
+
+      // Speedometer: 0 to 220 MPH every 10 MPH (major every 20, numbers every 40)
+      for (let v = 0; v <= 220; v += 10) {
+        const frac = v / 220;
+        const deg = -130 + frac * 260;
+        const rad = ((deg - 90) * Math.PI) / 180;
+        const isMajor = v % 20 === 0;
+        const rOuter = 56;
+        const rInner = isMajor ? 48 : 51.5;
+        const line = document.createElementNS(NS, 'line');
+        line.setAttribute('x1', (70 + Math.cos(rad) * rInner).toFixed(1));
+        line.setAttribute('y1', (70 + Math.sin(rad) * rInner).toFixed(1));
+        line.setAttribute('x2', (70 + Math.cos(rad) * rOuter).toFixed(1));
+        line.setAttribute('y2', (70 + Math.sin(rad) * rOuter).toFixed(1));
+        line.setAttribute('class', v >= 180 ? 'gauge-tick red' : isMajor ? 'gauge-tick major' : 'gauge-tick');
+        spdG.appendChild(line);
+
+        if (v % 40 === 0) {
+          const rTxt = 39.5;
+          const txt = document.createElementNS(NS, 'text');
+          txt.setAttribute('x', (70 + Math.cos(rad) * rTxt).toFixed(1));
+          txt.setAttribute('y', (70 + Math.sin(rad) * rTxt + 3).toFixed(1));
+          txt.setAttribute('class', v >= 180 ? 'gauge-num red' : 'gauge-num');
+          txt.textContent = String(v);
+          spdG.appendChild(txt);
+        }
+      }
+
+      // Race Progress Gauge: 10 divisions (0% to 100% toward Checkered Flag)
+      for (let i = 0; i <= 20; i++) {
+        const frac = i / 20;
+        const deg = -130 + frac * 260;
+        const rad = ((deg - 90) * Math.PI) / 180;
+        const isMajor = i % 5 === 0;
+        const rOuter = 56;
+        const rInner = isMajor ? 48 : 51.5;
+        const line = document.createElementNS(NS, 'line');
+        line.setAttribute('x1', (70 + Math.cos(rad) * rInner).toFixed(1));
+        line.setAttribute('y1', (70 + Math.sin(rad) * rInner).toFixed(1));
+        line.setAttribute('x2', (70 + Math.cos(rad) * rOuter).toFixed(1));
+        line.setAttribute('y2', (70 + Math.sin(rad) * rOuter).toFixed(1));
+        line.setAttribute('class', i === 20 ? 'gauge-tick flag' : isMajor ? 'gauge-tick major' : 'gauge-tick');
+        passG.appendChild(line);
+      }
+      // Subtle finish star pip at 100% mark (+126deg, outer ring clear of digits)
+      const fRad = ((126 - 90) * Math.PI) / 180;
+      const fTxt = document.createElementNS(NS, 'text');
+      fTxt.setAttribute('x', (70 + Math.cos(fRad) * 43).toFixed(1));
+      fTxt.setAttribute('y', (70 + Math.sin(fRad) * 43 + 3).toFixed(1));
+      fTxt.setAttribute('class', 'gauge-num gold');
+      fTxt.textContent = '★';
+      passG.appendChild(fTxt);
+    }
+    populateGaugeTicks();
+
+    const game = new EnduroGame(canvas, ui);
+    window.__enduro = game; // Helpful for inspection/testing
+
+    document.getElementById('btnStart').addEventListener('click', () => game.startGame());
+    document.getElementById('btnResume').addEventListener('click', () => game.togglePause());
+    document.getElementById('btnRestart').addEventListener('click', () => game.startGame());
+    document.getElementById('btnSettings').addEventListener('click', () => game.toggleSettings());
+    document.getElementById('btnCloseSettings').addEventListener('click', () => game.closeSettings());
+    document.getElementById('settingsBackdrop').addEventListener('click', () => game.closeSettings());
+    document.getElementById('btnFlyoutResume').addEventListener('click', () => game.closeSettings());
+    document.getElementById('btnCam').addEventListener('click', () => game.cycleCamera());
+    document.getElementById('btnRes').addEventListener('click', () => game.cycleResolution());
+    document.getElementById('btnCrt').addEventListener('click', () => game.toggleCRT());
+    document.getElementById('btnMute').addEventListener('click', () => game.toggleMute());
+    document.getElementById('btnWeather').addEventListener('click', () => game.jumpWeatherPhase());
+
+    game.startLoop();
+  </script>
+</body>
+</html>

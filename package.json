@@ -1,0 +1,10 @@
+{
+  "name": "enduro-3d",
+  "version": "1.0.0",
+  "type": "module",
+  "description": "Activision Enduro-inspired retro blocky 3D voxel racing game built with WebGL2",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js"
+  }
+}

@@ -1,0 +1,766 @@
+/* ENDURO 3D — Chunky Retro Atari VCS Cabinet & Pixel Dashboard Styling */
+
+:root {
+  --bg-cabinet: #0c0d12;
+  --bezel-dark: #151720;
+  --bezel-border: #2a2e40;
+  --atari-gold: #f8c020;
+  --atari-orange: #f46c20;
+  --atari-red: #e62e24;
+  --atari-magenta: #c83090;
+  --atari-blue: #2878e8;
+  --atari-cyan: #28d8f0;
+  --text-main: #f4f6ff;
+  --text-dim: #9aa2bc;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  user-select: none;
+}
+
+html, body {
+  width: 100%;
+  height: 100%;
+  background: radial-gradient(circle at 50% 30%, #1c1f2c 0%, #090a0f 80%);
+  color: var(--text-main);
+  font-family: 'Courier New', Courier, 'Lucida Console', monospace;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Main Arcade / Atari Monitor Frame */
+.cabinet {
+  width: min(96vw, 1080px);
+  height: min(95vh, 760px);
+  background: var(--bezel-dark);
+  border: 4px solid #303448;
+  box-shadow:
+    0 0 0 3px #090a0f,
+    0 22px 60px rgba(0, 0, 0, 0.8),
+    inset 0 2px 0 rgba(255, 255, 255, 0.08);
+  display: flex;
+  flex-direction: column;
+  position: relative;
+}
+
+/* Top-Right Floating Settings Opener */
+.settings-trigger {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: rgba(16, 18, 28, 0.82);
+  color: #e8eeff;
+  border: 2px solid #424a68;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.55);
+  padding: 6px 11px;
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 1.5px;
+  cursor: pointer;
+  transition: background 0.12s, border-color 0.12s, color 0.12s;
+}
+
+.settings-trigger:hover {
+  background: rgba(30, 35, 54, 0.95);
+  border-color: var(--atari-gold);
+  color: var(--atari-gold);
+}
+
+.settings-icon {
+  font-size: 14px;
+  line-height: 1;
+}
+
+/* Settings Flyout Backdrop */
+.settings-backdrop {
+  position: absolute;
+  inset: 0;
+  z-index: 11;
+  background: rgba(6, 8, 14, 0.48);
+}
+
+.settings-backdrop.hidden {
+  display: none;
+}
+
+/* Settings Flyout Drawer (Right Side) */
+.settings-flyout {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: min(295px, 84%);
+  z-index: 12;
+  background: rgba(13, 15, 24, 0.97);
+  border-left: 3px solid var(--atari-gold);
+  box-shadow: -12px 0 32px rgba(0, 0, 0, 0.8);
+  display: flex;
+  flex-direction: column;
+  transform: translateX(104%);
+  transition: transform 0.18s ease-out;
+  pointer-events: none;
+}
+
+.settings-flyout.open {
+  transform: translateX(0);
+  pointer-events: auto;
+}
+
+.flyout-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 16px 12px;
+  border-bottom: 2px solid #262b3e;
+}
+
+.flyout-title {
+  font-size: 18px;
+  font-weight: 900;
+  letter-spacing: 3px;
+  color: var(--atari-gold);
+  text-shadow: 2px 2px 0 var(--atari-red);
+}
+
+.flyout-status {
+  margin-top: 3px;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+  color: var(--atari-cyan);
+}
+
+.flyout-close {
+  background: #1c2030;
+  color: #d6dcf4;
+  border: 2px solid #3c4460;
+  width: 30px;
+  height: 30px;
+  font-family: inherit;
+  font-size: 20px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.flyout-close:hover {
+  border-color: var(--atari-gold);
+  color: #fff;
+}
+
+.flyout-section {
+  padding: 12px 16px 4px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.flyout-group-label {
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 1.8px;
+  color: var(--text-dim);
+  margin-bottom: 2px;
+}
+
+.flyout-btn {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  background: #181c2a;
+  color: #e4e9ff;
+  border: 2px solid #343b54;
+  padding: 9px 11px;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  cursor: pointer;
+  transition: background 0.1s, border-color 0.1s;
+}
+
+.flyout-btn:hover {
+  background: #242a40;
+  border-color: var(--atari-gold);
+}
+
+.flyout-btn:active {
+  transform: translateY(1px);
+}
+
+.flyout-val {
+  color: var(--atari-gold);
+  font-weight: 900;
+}
+
+.flyout-footer {
+  margin-top: auto;
+  padding: 14px 16px 16px;
+  border-top: 2px solid #262b3e;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.flyout-resume-btn {
+  width: 100%;
+  margin-top: 0;
+  padding: 10px 14px;
+  font-size: 14px;
+}
+
+.flyout-hints {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 10px;
+  justify-content: center;
+  font-size: 10px;
+  color: var(--text-dim);
+}
+
+/* 3D Pixelated Viewport */
+.viewport-wrap {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  background: #000;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+#gameCanvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+  /* CRITICAL: Nearest-neighbor upscaling preserves authentic blocky Atari pixels! */
+  image-rendering: -moz-crisp-edges;
+  image-rendering: -webkit-crisp-edges;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+}
+
+/* Optional Subtle CRT Scanline & Vignette Overlay */
+.crt-overlay {
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+  background:
+    repeating-linear-gradient(
+      to bottom,
+      rgba(0, 0, 0, 0.0) 0px,
+      rgba(0, 0, 0, 0.0) 2px,
+      rgba(0, 0, 0, 0.22) 3px,
+      rgba(0, 0, 0, 0.22) 4px
+    ),
+    radial-gradient(ellipse at center, rgba(0, 0, 0, 0) 64%, rgba(0, 0, 0, 0.42) 100%);
+  z-index: 4;
+  transition: opacity 0.15s;
+}
+
+body.crt-off .crt-overlay {
+  opacity: 0;
+}
+
+/* Center Action Banner (DAY START / BLIZZARD / CHECKERED FLAG!) */
+.game-banner {
+  pointer-events: none;
+  position: absolute;
+  top: 15%;
+  left: 50%;
+  transform: translateX(-50%) scale(0.95);
+  z-index: 6;
+  text-align: center;
+  padding: 10px 22px;
+  background: rgba(10, 12, 20, 0.86);
+  border: 3px solid var(--atari-gold);
+  box-shadow: 0 0 0 3px #000, 0 8px 24px rgba(0, 0, 0, 0.65);
+  opacity: 0;
+  transition: opacity 0.18s, transform 0.18s;
+}
+
+.game-banner.visible {
+  opacity: 1;
+  transform: translateX(-50%) scale(1);
+}
+
+.banner-title {
+  font-size: 24px;
+  font-weight: 900;
+  letter-spacing: 3px;
+  color: var(--atari-gold);
+  text-shadow: 2px 2px 0 var(--atari-red);
+}
+
+.banner-sub {
+  margin-top: 4px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 2px;
+  color: #fff;
+}
+
+/* Title / Pause / Game Over Overlays */
+.overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 8;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(8, 10, 18, 0.62);
+  padding: 16px;
+}
+
+.overlay.hidden {
+  display: none;
+}
+
+.modal-card {
+  width: min(520px, 92%);
+  background: rgba(14, 16, 26, 0.94);
+  border: 4px solid var(--atari-gold);
+  box-shadow: 0 0 0 4px #000, 0 18px 40px rgba(0, 0, 0, 0.85);
+  padding: 22px 24px;
+  text-align: center;
+}
+
+.rainbow-stripe {
+  height: 6px;
+  width: 100%;
+  background: linear-gradient(
+    90deg,
+    var(--atari-red) 0% 20%,
+    var(--atari-orange) 20% 40%,
+    var(--atari-gold) 40% 60%,
+    #40d048 60% 80%,
+    var(--atari-blue) 80% 100%
+  );
+}
+
+.title-main {
+  font-size: clamp(32px, 5.5vw, 48px);
+  font-weight: 900;
+  letter-spacing: 6px;
+  color: var(--atari-gold);
+  text-shadow: 4px 4px 0 var(--atari-red), -2px -2px 0 #000;
+  margin: 12px 0 4px;
+}
+
+.title-sub {
+  font-size: 13px;
+  letter-spacing: 2.5px;
+  color: var(--atari-cyan);
+  margin-bottom: 14px;
+  font-weight: 700;
+}
+
+.rules-box {
+  background: #0d1018;
+  border: 2px solid #2b3248;
+  padding: 11px 14px;
+  margin: 12px 0 16px;
+  text-align: left;
+  font-size: 12px;
+  line-height: 1.55;
+  color: #d6dcf0;
+}
+
+.rules-box b {
+  color: var(--atari-gold);
+}
+
+.key-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 6px 14px;
+  margin-top: 8px;
+  font-size: 11px;
+  color: #b8c2df;
+}
+
+.kbd {
+  display: inline-block;
+  background: #23283c;
+  border: 1px solid #4c567a;
+  color: #fff;
+  padding: 1px 5px;
+  font-weight: 700;
+  margin-right: 4px;
+}
+
+.cta-btn {
+  margin-top: 6px;
+  background: linear-gradient(180deg, #ffce30 0%, #e88418 100%);
+  color: #101016;
+  border: 3px solid #fff4b8;
+  box-shadow: 0 4px 0 #8a3408;
+  padding: 11px 28px;
+  font-family: inherit;
+  font-size: 16px;
+  font-weight: 900;
+  letter-spacing: 2.5px;
+  cursor: pointer;
+}
+
+.cta-btn:hover {
+  filter: brightness(1.08);
+}
+
+.cta-btn:active {
+  transform: translateY(2px);
+  box-shadow: 0 2px 0 #8a3408;
+}
+
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+  margin: 14px 0 18px;
+}
+
+.stat-cell {
+  background: #0b0e16;
+  border: 2px solid #2a3046;
+  padding: 8px;
+}
+
+.stat-label {
+  font-size: 10px;
+  letter-spacing: 1.5px;
+  color: var(--text-dim);
+}
+
+.stat-val {
+  font-size: 20px;
+  font-weight: 900;
+  color: var(--atari-gold);
+  margin-top: 2px;
+}
+
+/* Floating Top-Center Day Progress Bar (+ Surface Warning Lamps) */
+.hud-top-bar {
+  position: absolute;
+  top: 16px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(380px, 46%);
+  z-index: 6;
+  pointer-events: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+.day-bar-track {
+  width: 100%;
+  height: 12px;
+  background: rgba(8, 10, 16, 0.8);
+  border: 2px solid rgba(76, 86, 118, 0.92);
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.6), inset 0 2px 4px rgba(0, 0, 0, 0.85);
+  overflow: hidden;
+}
+
+.day-bar-fill {
+  height: 100%;
+  width: 0%;
+  background: var(--atari-gold);
+  transition: width 0.08s linear;
+}
+
+.warn-lamps {
+  display: flex;
+  gap: 8px;
+}
+
+.warn-pill {
+  display: none;
+  font-size: 10px;
+  font-weight: 900;
+  letter-spacing: 1.5px;
+  padding: 2px 9px;
+  border: 2px solid #262c3e;
+}
+
+.warn-pill.ice.active {
+  display: inline-block;
+  background: rgba(24, 72, 118, 0.9);
+  color: #dff4ff;
+  border-color: #70d4ff;
+  box-shadow: 0 0 10px rgba(112, 212, 255, 0.5);
+}
+
+.warn-pill.offroad.active {
+  display: inline-block;
+  background: rgba(120, 34, 24, 0.9);
+  color: #ffd888;
+  border-color: #ff6038;
+  box-shadow: 0 0 10px rgba(255, 96, 56, 0.5);
+}
+
+/* Floating Oversized Circular Car Gauges (Bottom-Left & Bottom-Right) */
+.gauge-unit {
+  position: absolute;
+  bottom: 18px;
+  width: clamp(146px, 18vw, 192px);
+  height: clamp(146px, 18vw, 192px);
+  z-index: 5;
+  pointer-events: none;
+  filter: drop-shadow(0 6px 16px rgba(0, 0, 0, 0.82));
+}
+
+.gauge-left {
+  left: 20px;
+}
+
+.gauge-right {
+  right: 20px;
+}
+
+.gauge-svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.gauge-bezel {
+  fill: rgba(24, 29, 44, 0.92);
+  stroke: #5b6588;
+  stroke-width: 3;
+}
+
+.gauge-face {
+  fill: rgba(8, 10, 16, 0.88);
+  stroke: #262d42;
+  stroke-width: 1.5;
+}
+
+.gauge-track-arc {
+  fill: none;
+  stroke: #1f2436;
+  stroke-width: 5.5;
+  stroke-linecap: butt;
+}
+
+.gauge-redline-arc {
+  fill: none;
+  stroke: rgba(230, 46, 36, 0.55);
+  stroke-width: 5.5;
+}
+
+.gauge-speed-arc {
+  fill: none;
+  stroke: #46e868;
+  stroke-width: 4;
+  transition: stroke-dasharray 0.05s linear;
+}
+
+.gauge-pass-arc {
+  fill: none;
+  stroke: var(--atari-gold);
+  stroke-width: 4;
+  transition: stroke-dasharray 0.12s ease-out;
+}
+
+.gauge-pass-arc.qualified {
+  stroke: #46e868;
+}
+
+.gauge-tick {
+  stroke: #6a7494;
+  stroke-width: 1.2;
+}
+
+.gauge-tick.major {
+  stroke: #cfd7f0;
+  stroke-width: 1.8;
+}
+
+.gauge-tick.red {
+  stroke: #ff4838;
+  stroke-width: 1.8;
+}
+
+.gauge-tick.flag {
+  stroke: var(--atari-gold);
+  stroke-width: 2.2;
+}
+
+.gauge-num {
+  fill: #a2acc9;
+  font-size: 8.5px;
+  font-weight: 700;
+  text-anchor: middle;
+  font-family: inherit;
+}
+
+.gauge-num.red {
+  fill: #ff5848;
+}
+
+.gauge-num.gold {
+  fill: var(--atari-gold);
+  font-size: 11px;
+}
+
+.gauge-sub-label {
+  fill: #848eae;
+  font-size: 7.5px;
+  font-weight: 800;
+  letter-spacing: 1.2px;
+  text-anchor: middle;
+  font-family: inherit;
+}
+
+.gauge-pill-bg {
+  fill: #151926;
+  stroke: #343d58;
+  stroke-width: 1;
+}
+
+.gauge-gear-txt {
+  fill: var(--atari-orange);
+  font-size: 10px;
+  font-weight: 900;
+  text-anchor: middle;
+  font-family: inherit;
+}
+
+.gauge-day-txt {
+  fill: var(--atari-cyan);
+  font-size: 11px;
+  font-weight: 900;
+  text-anchor: middle;
+  font-family: inherit;
+}
+
+.gauge-speed-readout {
+  fill: #58f078;
+  font-size: 15px;
+  font-weight: 900;
+  letter-spacing: 1px;
+  text-anchor: middle;
+  font-family: inherit;
+}
+
+.gauge-odo-box {
+  fill: #121520;
+  stroke: #3d4662;
+  stroke-width: 1.2;
+}
+
+.gauge-odo-txt {
+  fill: #f4f7ff;
+  font-size: 10.5px;
+  font-weight: 900;
+  letter-spacing: 1px;
+  text-anchor: middle;
+  font-family: inherit;
+}
+
+.gauge-cars-txt {
+  fill: var(--atari-gold);
+  font-size: 20px;
+  font-weight: 900;
+  letter-spacing: 1px;
+  text-anchor: middle;
+  font-family: inherit;
+}
+
+.gauge-cars-txt.qualified {
+  fill: #58f078;
+  font-size: 16px;
+}
+
+.gauge-tiny-unit {
+  fill: #848eae;
+  font-size: 7.5px;
+  font-weight: 800;
+  letter-spacing: 1.4px;
+  text-anchor: middle;
+  font-family: inherit;
+}
+
+.gauge-needle {
+  fill: #ff3e2c;
+  filter: drop-shadow(0 0 3px rgba(255, 62, 44, 0.7));
+}
+
+.gauge-needle-gold {
+  fill: var(--atari-gold);
+  filter: drop-shadow(0 0 3px rgba(248, 192, 32, 0.65));
+}
+
+.gauge-hub {
+  fill: #272d40;
+  stroke: #6e7896;
+  stroke-width: 1.5;
+}
+
+.gauge-hub-inner {
+  fill: #cfd8f4;
+}
+
+/* Touch controls (visible only on small / touch screens) */
+.touch-controls {
+  display: none;
+  position: absolute;
+  bottom: 138px;
+  left: 12px;
+  right: 12px;
+  z-index: 7;
+  justify-content: space-between;
+  pointer-events: none;
+}
+
+.touch-group {
+  display: flex;
+  gap: 10px;
+  pointer-events: auto;
+}
+
+.touch-btn {
+  width: 58px;
+  height: 54px;
+  background: rgba(16, 20, 32, 0.72);
+  border: 2px solid rgba(248, 192, 32, 0.7);
+  color: #fff;
+  font-family: inherit;
+  font-size: 16px;
+  font-weight: 900;
+}
+
+@media (max-width: 780px) {
+  .cabinet {
+    width: 100vw;
+    height: 100vh;
+    border-width: 2px;
+  }
+  .hud-top-bar {
+    width: 46%;
+    top: 12px;
+  }
+  .gauge-unit {
+    width: 118px;
+    height: 118px;
+    bottom: 12px;
+  }
+  .gauge-left { left: 10px; }
+  .gauge-right { right: 10px; }
+  .touch-controls {
+    display: flex;
+  }
+}
